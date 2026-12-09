@@ -1,82 +1,88 @@
-# 🏥 Sistema de Monitoramento de Saúde & DCNT
+<div align="center">
 
-> Uma plataforma completa para gestão de saúde pública e privada, focada no acompanhamento de pacientes com Doenças Crônicas Não Transmissíveis (DCNTs).
+# 🏥 Monitoramento de Saúde (DCNT)
 
-![Banner Principal](assets/screenshots/dashboard-geral.png)
+### Acompanhamento de pacientes com hipertensão e diabetes para unidades de saúde, com lembretes de medicamento pelo WhatsApp
 
-## 🎯 Objetivo e Problema
+![PHP](https://img.shields.io/badge/PHP-777BB4?style=for-the-badge&logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)
+![WhatsApp](https://img.shields.io/badge/WhatsApp-bot-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)
 
-### O Problema
-O acompanhamento de pacientes com doenças crônicas (DCNTs), como Hipertensão e Diabetes, muitas vezes é fragmentado. Equipes de saúde enfrentam dificuldades em manter um histórico centralizado, calcular riscos de forma rápida e garantir a adesão medicamentosa, o que pode levar a complicações evitáveis.
+> 🔒 **Código privado**: o sistema guarda dados de saúde de pacientes. Este repositório apresenta o projeto: problema, solução, arquitetura e telas. Posso demonstrar o código em entrevista.
 
-### O Objetivo
-Prover uma ferramenta unificada que centraliza o prontuário, automatiza cálculos clínicos (como o Risco Cardiovascular) e facilita a comunicação entre diferentes níveis de atendimento (Médico, ACS, Paciente), melhorando o desfecho clínico e a gestão de recursos.
+</div>
 
-## 🏗️ Arquitetura do Sistema
+---
+
+## 📸 Telas
+
+| Painel geral | Prontuário do paciente |
+|---|---|
+| ![Painel](assets/dashboard-geral.png) | ![Prontuário](assets/paciente-prontuario.png) |
+
+| Risco cardiovascular | Medicamentos |
+|---|---|
+| ![Risco](assets/calculadora-risco.png) | ![Medicamentos](assets/gestao-medicamentos.png) |
+
+> Telas com dados de teste.
+
+---
+
+## 🎯 Problema
+
+Desenvolvido com estudantes de Medicina da **Universidade Anhembi Morumbi (UAM)**. Nas unidades de saúde, o acompanhamento de pacientes com **doenças crônicas não transmissíveis** (hipertensão e diabetes) ficava espalhado em fichas e planilhas. Era difícil ver a evolução de cada paciente, calcular o risco cardiovascular e garantir que os remédios fossem tomados no horário.
+
+## 💡 Solução
+
+Um sistema web que centraliza o acompanhamento do paciente e um serviço em Node.js que **avisa o paciente pelo WhatsApp e por notificação** na hora de cada medicamento.
+
+- **Prontuário:** doença, histórico familiar, profissionais responsáveis, consultas com pressão, glicemia, peso, altura, IMC e estado emocional, e acompanhamento feito em casa.
+- **Risco cardiovascular** calculado e guardado por paciente.
+- **Exames** com anexo de arquivos.
+- **Medicamentos** com frequência e horários; o serviço de lembretes calcula os horários do dia e envia a mensagem 15 minutos antes, sem repetir.
+- **Equipe e território:** profissionais de saúde, micro-áreas dos agentes comunitários e atribuição de pacientes.
+- **Análises estatísticas** e **log de acessos** por usuário.
+
+---
+
+## 🏗️ Arquitetura
 
 ```mermaid
 graph TD
-    A[Usuário/Browser] <-->|HTTPS| B(Web Server - Apache/PHP)
-    B <--> C{Business Logic / MVC}
-    C <--> D[(MySQL Database)]
-    C <--> E[Service Workers / PWA]
-    E -->|Notificações| A
+    U["👩‍⚕️ Profissional de saúde<br/>(navegador)"] --> P["Páginas PHP<br/>prontuário, consultas, exames"]
+    P <--> DB[("MySQL<br/>pacientes, consultas,<br/>medicamentos, logs")]
+    N["⏱️ Serviço Node.js<br/>roda a cada minuto"] --> DB
+    N --> W["WhatsApp<br/>(venom-bot)"]
+    N --> WP["Web Push<br/>(service worker)"]
+    W --> PAC["📱 Paciente"]
+    WP --> PAC
 ```
 
-O sistema utiliza uma arquitetura **MVC (Model-View-Controller)** implementada em PHP Puro para garantir leveza e controle total sobre as regras de negócio de saúde.
+### Decisões técnicas
 
-## 🛠️ Tecnologias Utilizadas
-
-**Backend & Banco de Dados**
-* ![PHP](https://img.shields.io/badge/PHP-7.4%2B-777BB4?style=flat&logo=php&logoColor=white) **PHP Nativo:** Arquitetura MVC robusta.
-* ![MySQL](https://img.shields.io/badge/MySQL-00000F?style=flat&logo=mysql&logoColor=white) **MySQL:** Modelagem relacional complexa.
-
-**Frontend**
-* ![Bootstrap](https://img.shields.io/badge/Bootstrap-5-563D7C?style=flat&logo=bootstrap&logoColor=white) **Bootstrap 5.**
-* ![jQuery](https://img.shields.io/badge/jQuery-0769AD?style=flat&logo=jquery&logoColor=white) **jQuery & AJAX.**
-
-## 🚀 Como Executar
-
-### Desenvolvimento Local
-1. Clone este repositório.
-2. Configure um servidor Apache/PHP (como XAMPP ou Laragon).
-3. Importe o schema do banco de dados (disponível sob consulta).
-4. Configure as credenciais no arquivo `config.php`.
-
-
-## 📡 Exemplos de API (Requests/Responses)
-
-### Cálculo de Risco Cardiovascular
-**Request:** `POST /api/calcular-risco`
-```json
-{
-  "idade": 55,
-  "sexo": "masculino",
-  "pa_sistolica": 140,
-  "fumante": true,
-  "colesterol_total": 200
-}
-```
-
-**Response:**
-```json
-{
-  "risco": "alto",
-  "probabilidade": "20%",
-  "recomendacao": "Encaminhamento prioritário para cardiologia."
-}
-```
-
-## 📸 Galeria & Interface
-
-| Dashboard & Métricas | Prontuário do Paciente |
-|:---:|:---:|
-| ![Dashboard](assets/screenshots/dashboard-geral.png) | ![Prontuário](assets/screenshots/paciente-prontuario.png) |
-
-| Ferramentas Avançadas | Controle Farmacêutico |
-|:---:|:---:|
-| ![Calculadora de Risco](assets/screenshots/calculadora-risco.png) | ![Medicamentos](assets/screenshots/gestao-medicamentos.png) |
+- **Lembretes fora do PHP:** um processo Node.js separado cuida do agendamento, para não depender de requisição do navegador.
+- **Janela de 15 minutos e registro de envio** para nunca mandar o mesmo lembrete duas vezes.
+- **Dois canais de aviso:** WhatsApp e notificação push no navegador.
+- **Validação de CPF e e-mail duplicados** no cadastro e controle de acesso por perfil.
 
 ---
-**Nota:** Este repositório serve como portfólio técnico. O código-fonte principal é privado para proteção de propriedade intelectual.
 
+## 🛠️ Stack
+
+| Categoria | Tecnologia |
+|---|---|
+| Back-end | PHP · MySQL |
+| Front-end | HTML · CSS · JavaScript · Bootstrap |
+| Lembretes | Node.js · Express · venom-bot (WhatsApp) · web-push |
+| Integrações | ViaCEP |
+
+---
+
+<div align="center">
+
+Desenvolvido por **Roberto Kantovitz Lara** · [LinkedIn](https://www.linkedin.com/in/robertokantovitzlara) · [GitHub](https://github.com/betolara1)
+
+</div>
